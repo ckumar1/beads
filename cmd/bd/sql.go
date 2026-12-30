@@ -96,9 +96,6 @@ WARNING: Direct database access bypasses the storage layer. Use with caution.`,
 			if err != nil {
 				return HandleErrorRespectJSON("getting columns: %v", err)
 			}
-			if kind == sqlclass.Mixed && len(columns) == 0 {
-				return printSQLStatusOK()
-			}
 
 			allRows := make([]map[string]interface{}, 0)
 			for rows.Next() {
@@ -123,8 +120,17 @@ WARNING: Direct database access bypasses the storage layer. Use with caution.`,
 				}
 				allRows = append(allRows, row)
 			}
+			// Close reads the results that are left and returns their error: in
+			// a batch, that is how a failure after this result set shows up.
+			if err := rows.Close(); err != nil {
+				return HandleErrorRespectJSON("reading the remaining results: %v", err)
+			}
 			if err := rows.Err(); err != nil {
 				return HandleErrorRespectJSON("reading rows: %v", err)
+			}
+
+			if kind == sqlclass.Mixed && len(columns) == 0 {
+				return printSQLStatusOK()
 			}
 
 			if jsonOutput {

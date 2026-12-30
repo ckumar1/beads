@@ -1460,6 +1460,7 @@ go_test(
         "show_watch_test.go",
         "simple_helpers_test.go",
         "skip_store_annotation_test.go",
+        "sql_batch_error_test.go",
         "sql_multistatement_proxied_integration_test.go",
         "sql_multistatement_test.go",
         "sql_proxied_integration_test.go",
